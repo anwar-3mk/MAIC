@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Proximity Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #3b82f6;
+            --danger: #ef4444;
+            --success: #10b981;
+            --text: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 900px;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Auth Screen */
+        #authScreen {
+            text-align: center;
+        }
+
+        .code-input {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 1rem;
+            padding: 1.2rem;
+            color: white;
+            font-size: 1.8rem;
+            width: 280px;
+            text-align: center;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin: 2rem 0;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 1rem;
+            padding: 1.2rem 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1.2rem;
+            width: 100%;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.5);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Dashboard */
+        #dashboard {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .control-item {
+            background: rgba(15, 23, 42, 0.4);
+            padding: 2rem;
+            border-radius: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .mic-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 3px solid #334155;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .mic-circle:hover {
+            border-color: var(--accent);
+            transform: scale(1.1);
+        }
+
+        .mic-circle.muted {
+            border-color: var(--danger);
+        }
+
+        .mic-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .slider-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        input[type=range] {
+            width: 100%;
+            height: 8px;
+            border-radius: 10px;
+            background: #334155;
+            outline: none;
+            -webkit-appearance: none;
+            margin: 1.5rem 0;
+            cursor: pointer;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .player-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem;
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: 1.2rem;
+            margin-bottom: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            transition: 0.2s;
+        }
+
+        .player-row:hover {
+            background: rgba(15, 23, 42, 0.5);
+            transform: translateX(-5px);
+        }
+
+        .signal-bar {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+            height: 18px;
+        }
+
+        .bar {
+            width: 5px;
+            border-radius: 2px;
+            background: #334155;
+        }
+
+        .bar.active {
+            background: var(--success);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Auth Screen -->
+        <div id="authScreen" class="card">
+            <h1 style="color: var(--accent); font-size: 2.2rem; margin-bottom: 0.5rem;">نظام الصوت الاحترافي</h1>
+            <p style="color: #94a3b8; font-size: 1.2rem;">توصيل الموقع بلعبة روبلوكس</p>
+            <p style="color: #64748b; font-size: 0.9rem;">(ملاحظة: لن تسمع صدى صوتك، ستسمع صوت الآخرين فقط)</p>
+            <input type="text" id="codeInput" class="code-input" placeholder="RQ6-D5K" maxlength="7">
+            <button id="verifyBtn" class="btn">دخول لوحة التحكم</button>
+            <p id="authError" style="color: var(--danger); margin-top: 1.5rem; display: none; font-weight: bold;"></p>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="card">
+            <div class="header">
+                <div>
+                    <h3 id="userName" style="margin: 0; font-size: 1.5rem;">جاري التحميل...</h3>
+                    <span id="userCode"
+                        style="color: var(--accent); font-weight: bold; letter-spacing: 1px;">#---</span>
+                </div>
+                <div class="badge">
+                    <div class="dot"></div> متصل بالخادم
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="control-item">
+                    <span style="font-weight: bold; color: #94a3b8;">الميكروفون</span>
+                    <div id="muteBtn" class="mic-circle">
+                        <img id="micIcon"
+                            src="https://assetgame.roblox.com/Game/Tools/ThumbnailAsset.ashx?aid=111441810361856&fmt=png&wd=420&ht=420"
+                            alt="mic">
+                    </div>
+                    <span id="muteStatus"
+                        style="font-weight: bold; color: var(--success); font-size: 1.1rem;">نشط</span>
+                </div>
+
+                <div class="control-item slider-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: bold; color: #94a3b8;">صوت الآخرين</span>
+                        <span id="volPercent"
+                            style="color: var(--accent); font-weight: bold; font-size: 1.3rem;">100%</span>
+                    </div>
+                    <input type="range" id="volSlider" min="0" max="100" value="100">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #475569;">
+                        <span>كتم</span>
+                        <span>50%</span>
+                        <span>أقصى حد</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nearby-list">
+                <h3 style="margin-bottom: 1.5rem;">اللاعبين في المحيط (<span id="nearbyCount">0</span>)</h3>
+                <div id="playersGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
